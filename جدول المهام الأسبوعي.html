@@ -1,0 +1,622 @@
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدير المهام الأسبوعية</title>
+    <style>
+        :root {
+        --bg-gradient: linear-gradient(135deg, #e3f2fd, #f1f8e9); /* خلفية هادئة */
+        --day-bg: linear-gradient(135deg, #ffffff, #f7f7f7); /* مربعات يوم ناعمة */
+        --task-bg: #ffffff; 
+        --completed-bg: #d0f0d0;
+        --button-bg: linear-gradient(135deg, #90caf9, #a5d6a7); /* أزرق + أخضر باهت */
+        --button-hover: linear-gradient(135deg, #64b5f6, #81c784);
+        --text-color: #333;
+        --h1-color: #2e7d32; /* أخضر هادئ */
+        --shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        --neon-shadow: none; /* إلغاء النيون */
+        }
+        
+        .footer-box {
+        /* الخصائص الأساسية للمربع */
+        background-color: #f4f4f4; /* لون خلفية فاتح للمربع */
+        border: 1px solid #ccc;    /* إطار رمادي حول المربع */
+        border-radius: 8px;        /* حواف دائرية للمربع */
+        padding: 20px;             /* مسافة داخلية حول المحتوى */
+        margin: 30px auto;         /* مسافة خارجية، و "auto" لوضعه في المنتصف */
+        max-width: 600px;          /* تحديد عرض المربع ليظهر ككتلة */
+        text-align: center;        /* محاذاة النص والروابط في المنتصف */
+        
+        /* تنسيق الروابط داخل المربع */
+        /* يمكنك تعديل هذه الألوان لتتناسب مع تصميمك */
+        .contact-links a {
+        color: #008080; /* لون النص الأساسي */
+        text-shadow: 0 0 10px #008080
+        0 0 20px#FFFFFF; /* ظل أوسع لإحساس التوهج القوي */
+        ; /* لون أزرق للروابط */
+        text-decoration: none; /* إزالة الخط تحت الروابط */
+        margin: 0 10px; /* مسافة بين روابط التواصل */
+        font-weight: bold;
+        }
+        
+        .contact-links a:hover {
+        text-decoration: underline; /* إظهار خط عند تمرير المؤشر */
+        }
+        }
+        
+        /* الوضع النهاري */
+        body.day-theme {
+        --bg-gradient: linear-gradient(135deg, #e3f2fd, #f1f8e9);
+        --day-bg: linear-gradient(135deg, #ffffff, #f7f7f7);
+        --task-bg: #ffffff;
+        --completed-bg: #d0f0d0;
+        --text-color: #333;
+        --h1-color: #2e7d32;
+        --shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+        --neon-shadow: none;
+        }
+        
+        /* الوضع الليلي */
+        body.night-theme {
+        --bg-gradient: linear-gradient(135deg, #1e1e1e, #2c2c2c);
+        --day-bg: linear-gradient(135deg, #2a2a2a, #333333);
+        --task-bg: #2e2e2e;
+        --completed-bg: #365b37; 
+        --text-color: #eeeeee;
+        --h1-color: #90caf9; /* أزرق باهت */
+        --shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        --neon-shadow: none; /* إلغاء النيون */
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--bg-gradient);
+            margin: 20px;
+            direction: rtl;
+            color: var(--text-color);
+            transition: background 0.5s, color 0.5s;
+        }
+
+        h1 {
+        font-size: 36px;
+        margin-bottom: 25px;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+/* حاوية الأيام */
+#days {
+    max-width: 1200px; 
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* يوم كامل – مربع كبير */
+.day {
+    margin-bottom: 35px;
+    padding: 30px;
+    border-radius: 15px;
+    background: var(--day-bg);
+    box-shadow: var(--shadow);
+}
+
+/* عنوان اليوم */
+.day h2 {
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+/* المهام بشكل أوسع */
+.task {
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    font-size: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+        .task:hover { box-shadow: var(--neon-shadow); }
+
+        .task.completed {
+            text-decoration: line-through;
+            color: #888;
+            background-color: var(--completed-bg);
+        }
+
+        .task button {
+            margin-left: 5px;
+            padding: 8px 15px;
+            background: var(--button-bg);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: var(--neon-shadow);
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+        .task button:hover {
+            background: var(--button-hover);
+            box-shadow: 0 0 20px #ffff00, 0 0 40px #ffff00;
+        }
+
+        .add-task input {
+        width: 45%;
+        padding: 12px;
+        font-size: 16px;
+        }
+        
+        .add-task button {
+        padding: 12px 20px;
+        font-size: 16px;
+        }
+
+        input, button {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            box-shadow: var(--shadow);
+            transition: box-shadow 0.3s;
+        }
+        input:focus, button:focus { box-shadow: var(--neon-shadow); }
+
+        button {
+            background: var(--button-bg);
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: var(--neon-shadow);
+        }
+        button:hover {
+            background: var(--button-hover);
+            box-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+        }
+
+        .logout {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .logout a {
+            color: var(--h1-color);
+            text-decoration: none;
+            background: linear-gradient(135deg, #ff00ff, #00ffff);
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: var(--neon-shadow);
+            transition: box-shadow 0.3s;
+        }
+        .logout a:hover { box-shadow: 0 0 20px #ff00ff, 0 0 40px #ff00ff; }
+
+        .form {
+        max-width: 520px;        /* كان 400 */
+        width: 90%;              /* يناسب الموبايل */
+        padding: 35px;           /* مساحة داخلية أكبر */
+        border-radius: 15px;
+        margin-top: 80px;
+        }
+        
+        .form input {
+        width: 100%;
+        padding: 14px;
+        font-size: 17px;
+        margin-bottom: 15px;
+        }
+        
+        .form button {
+        width: 100%;
+        padding: 14px;
+        font-size: 18px;
+        }
+        .form:hover { box-shadow: var(--neon-shadow); }
+
+        .export-import {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .export-import button {
+            margin: 0 10px;
+            box-shadow: var(--neon-shadow);
+        }
+
+        .theme-toggle {
+        top: 25px;
+        left: 25px;
+        width: 55px;
+        height: 55px;
+        font-size: 22px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        }
+        .theme-toggle:hover {
+            background: var(--button-hover);
+            box-shadow: 0 0 20px #ffff00, 0 0 40px #ffff00;
+        }
+
+        @media (max-width: 600px) {
+            .add-task { flex-direction: column; }
+            .task { flex-direction: column; align-items: flex-start; }
+            .theme-toggle { top: 10px; left: 10px; }
+        }
+    </style>
+</head>
+<body class="day-theme">
+    <button class="theme-toggle" onclick="toggleTheme()" title="تبديل الثيم">🌙</button>
+<center>
+    <div id="login-page" class="page active"> 
+        <div class="form">
+        <font style="color:green"size="150">Hub</font><font style="color:black"size="150">-</font><font style="color:red" size="150">Tech</font><font style="color:black" size="150">-</font><font style="color:purple" size="150">Global</font>
+       <br><br><br><br><br><br><br>
+        <font size="100">تسجيل الدخول</font><br>
+        <mark>  <font size="4" >ملحوظه: البيانات التي ستدخلها ستكون خاصة بك فقط و لا أحد من المستخدمين الآخرين يمكنه الوصول إليها غيرك</font></mark><br>
+        
+<input type="text" id="login-username" placeholder="اسم المستخدم"><br>
+  <input type="password" id="login-password" placeholder="كلمة المرور"><br>
+ <button onclick="login()">دخول</button>
+            <p><a href="#" onclick="showPage('register-page')">سجل حساب جديد</a></p>
+        </div>
+    </div>
+    
+         <div id="register-page" class="page">
+           <div class="form">
+           
+           <font style="color:green"size="150">Hub</font><font style="color:black"size="150">-</font><font style="color:red" size="150">Tech</font><font style="color:black" size="150">-</font><font style="color:purple" size="150">Global</font>
+           <br><br><br><br><br><br><br>
+           <font size="100">إنشاء حساب جديد</font>
+           <br>
+           <mark> <font size="4">ملحوظه: البيانات التي ستدخلها ستكون خاصة بك فقط و لا أحد من المستخدمين الآخرين يمكنه الوصول إليها غيرك</font></mark>
+            <input type="text" id="register-username" placeholder="اسم المستخدم"><br>
+            <input type="password" id="register-password" placeholder="كلمة المرور"><br>
+            <button onclick="register()">سجل</button>
+           <p><a href="#" onclick="showPage('login-page')">لديك حساب؟ ادخل</a></p>
+        </div>
+    </div>
+    
+    <div id="tasks-page" class="page">
+        
+        <font style="color:green"size="150">Hub</font><font style="color:black"size="150">-</font><font style="color:red" size="150">Tech</font><font style="color:black" size="150">-</font><font style="color:purple" size="150">Global</font>
+        <br>
+        
+        <marquee direction="right"><h2>تم تصميم هذا الموقع بواسطة ✨Hisham✨</marquee></h2>
+        <h1>✨مدير المهام الأسبوعية✨</h1>
+        
+        
+
+        <div id="days"></div>
+         <br><br><div class="logout"><a href="#" onclick="logout()">تسجيل الخروج</a></div>
+    </div>
+ </center>
+    <script>
+        let db;
+        let currentUser = null;
+        let notificationTimeouts = {};
+
+        // فتح IndexedDB
+        const request = indexedDB.open('TasksDB', 2);
+        request.onupgradeneeded = (event) => {
+            db = event.target.result;
+            if (!db.objectStoreNames.contains('users')) {
+                db.createObjectStore('users', { keyPath: 'username' });
+            }
+            if (!db.objectStoreNames.contains('tasks')) {
+                const tasksStore = db.createObjectStore('tasks', { keyPath: 'id', autoIncrement: true });
+                tasksStore.createIndex('user_day', ['username', 'dayIndex'], { unique: false });
+            }
+        };
+        request.onsuccess = (event) => {
+            db = event.target.result;
+            loadTheme();
+            checkLogin();
+        };
+        request.onerror = () => alert('خطأ في قاعدة البيانات');
+
+        // دالة تشفير كلمة المرور بـ SHA-256
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password);
+            const hash = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        // تسجيل مستخدم جديد
+        async function register() {
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value.trim();
+            if (!username || !password) return alert('أدخل البيانات');
+            try {
+                const hashedPassword = await hashPassword(password);
+                const transaction = db.transaction(['users'], 'readwrite');
+                const store = transaction.objectStore('users');
+                await new Promise((resolve, reject) => {
+                    const addRequest = store.add({ username, password: hashedPassword });
+                    addRequest.onsuccess = resolve;
+                    addRequest.onerror = reject;
+                });
+                alert('تم التسجيل');
+                showPage('login-page');
+            } catch {
+                alert('اسم المستخدم موجود أو خطأ');
+            }
+        }
+
+        // تسجيل الدخول
+        async function login() {
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            try {
+                const hashedPassword = await hashPassword(password);
+                const transaction = db.transaction(['users'], 'readonly');
+                const store = transaction.objectStore('users');
+                const user = await new Promise((resolve, reject) => {
+                    const getRequest = store.get(username);
+                    getRequest.onsuccess = () => resolve(getRequest.result);
+                    getRequest.onerror = reject;
+                });
+                if (user && user.password === hashedPassword) {
+                    currentUser = username;
+                    localStorage.setItem('currentUser', username);
+                    showPage('tasks-page');
+                    loadAllTasks();
+                } else {
+                    alert('بيانات خاطئة');
+                }
+            } catch {
+                alert('خطأ في تسجيل الدخول');
+            }
+        }
+
+        // تسجيل الخروج
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            Object.values(notificationTimeouts).forEach(clearTimeout);
+            notificationTimeouts = {};
+            showPage('login-page');
+        }
+
+        // التحقق من تسجيل الدخول عند التحميل
+        function checkLogin() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = savedUser;
+                showPage('tasks-page');
+                loadAllTasks();
+            }
+        }
+
+        // تبديل الصفحات
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // تحميل المهام
+        function loadAllTasks() {
+            const daysContainer = document.getElementById('days');
+            daysContainer.innerHTML = '';
+                   const days = ['السبت','الأحد','الإثنين','الثلاثاء',' الأربعاء','الخميس','الجمعة'];   
+                days.forEach((day, index) => {
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'day';
+                dayDiv.innerHTML = `
+                    <h2>${day}</h2>
+                    <div class="tasks" id="tasks-${index}"></div>
+                    <div class="add-task">
+                        <input type="text" id="task-input-${index}" placeholder="أدخل المهمة">
+                        <input type="datetime-local" id="time-input-${index}">
+                        <button onclick="addTask(${index})">إضافة مهمة</button>
+                    </div>
+                `;
+                daysContainer.appendChild(dayDiv);
+                loadTasks(index);
+            });
+        }
+
+        async function loadTasks(dayIndex) {
+            try {
+                const transaction = db.transaction(['tasks'], 'readonly');
+                const store = transaction.objectStore('tasks');
+                const index = store.index('user_day');
+                const tasks = await new Promise((resolve, reject) => {
+                    const getRequest = index.getAll([currentUser, dayIndex]);
+                    getRequest.onsuccess = () => resolve(getRequest.result);
+                    getRequest.onerror = reject;
+                });
+                const tasksDiv = document.getElementById(`tasks-${dayIndex}`);
+                tasksDiv.innerHTML = '';
+                tasks.forEach(task => {
+                    const taskDiv = document.createElement('div');
+                    taskDiv.className = 'task';
+                    if (task.completed) {
+                        taskDiv.classList.add('completed');
+                        taskDiv.innerHTML = `<span>✅ ${task.text} - ${new Date(task.time).toLocaleString()}</span><button onclick="deleteTask(${task.id})">حذف</button>`;
+                    } else {
+                        taskDiv.innerHTML = `
+                            <span>${task.text} - ${new Date(task.time).toLocaleString()}</span>
+                            <div>
+                                <button onclick="completeTask(${task.id})">تم</button>
+                                <button onclick="deleteTask(${task.id})">حذف</button>
+                                <button onclick="stopNotification(${task.id})">إيقاف تنبيه</button>
+                            </div>
+                        `;
+                        scheduleNotification(task.id, new Date(task.time), task.text);
+                    }
+                    tasksDiv.appendChild(taskDiv);
+                });
+            } catch {
+                alert('خطأ في تحميل المهام');
+            }
+        }
+
+        // إضافة مهمة
+        async function addTask(dayIndex) {
+            const taskInput = document.getElementById(`task-input-${dayIndex}`);
+            const timeInput = document.getElementById(`time-input-${dayIndex}`);
+            const taskText = taskInput.value.trim();
+            const taskTime = new Date(timeInput.value);
+            if (!taskText || isNaN(taskTime.getTime()) || taskTime <= new Date()) return alert('أدخل المهمة والوقت الصحيح (في المستقبل)');
+            try {
+                const transaction = db.transaction(['tasks'], 'readwrite');
+                const store = transaction.objectStore('tasks');
+                await new Promise((resolve, reject) => {
+                    const addRequest = store.add({ username: currentUser, dayIndex, text: taskText, time: taskTime.getTime(), completed: false });
+                    addRequest.onsuccess = resolve;addRequest.onerror = reject;
+                    });
+                    taskInput.value = '';
+                    timeInput.value = '';
+                    loadTasks(dayIndex);
+                    } catch {
+                    alert('خطأ في إضافة المهمة');
+                    }
+                    }
+                    
+                    // إكمال مهمة
+                    async function completeTask(id) {
+                    try {
+                    const transaction = db.transaction(['tasks'], 'readwrite');
+                    const store = transaction.objectStore('tasks');
+                    const task = await new Promise((resolve, reject) => {
+                    const getReq = store.get(id);
+                    getReq.onsuccess = () => resolve(getReq.result);
+                    getReq.onerror = reject;
+                    });
+                    task.completed = true;
+                    await new Promise((resolve, reject) => {
+                    const putReq = store.put(task);
+                    putReq.onsuccess = resolve;
+                    putReq.onerror = reject;
+                    });
+                    stopNotification(id);
+                    loadTasks(task.dayIndex);
+                    } catch {
+                    alert('خطأ في إكمال المهمة');
+                    }
+                    }
+                    
+                    // حذف مهمة
+                    async function deleteTask(id) {
+                    try {
+                    const transaction = db.transaction(['tasks'], 'readwrite');
+                    const store = transaction.objectStore('tasks');
+                    const task = await new Promise((resolve, reject) => {
+                    const getReq = store.get(id);
+                    getReq.onsuccess = () => resolve(getReq.result);
+                    getReq.onerror = reject;
+                    });
+                    
+                    await new Promise((resolve, reject) => {
+                    const delReq = store.delete(id);
+                    delReq.onsuccess = resolve;
+                    delReq.onerror = reject;
+                    });
+                    
+                    stopNotification(id);
+                    loadTasks(task.dayIndex);
+                    } catch {
+                    alert('خطأ في حذف المهمة');
+                    }
+                    }
+                    
+                    // جدولة التنبيه
+                    function scheduleNotification(id, time, text) {
+                    const now = Date.now();
+                    const diff = time - now;
+                    
+                    if (diff <= 0) return;
+                    
+                    stopNotification(id);
+                    
+                    const timeoutId = setTimeout(() => {
+                    alert("تنبيه: " + text);
+                    delete notificationTimeouts[id];
+                    }, diff);
+                    
+                    notificationTimeouts[id] = timeoutId;
+                    }
+                    
+                    // إيقاف التنبيه
+                    function stopNotification(id) {
+                    if (notificationTimeouts[id]) {
+                    clearTimeout(notificationTimeouts[id]);
+                    delete notificationTimeouts[id];
+                    }
+                    }
+                    
+                    // تصدير المهام
+                    async function exportTasks() {
+                    try {
+                    const transaction = db.transaction(['tasks'], 'readonly');
+                    const store = transaction.objectStore('tasks');
+                    const allTasks = await new Promise((resolve, reject) => {
+                    const req = store.getAll();
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = reject;
+                    });
+                    
+                    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allTasks));
+                    const a = document.createElement('a');
+                    a.href = dataStr;
+                    a.download = "tasks.json";
+                    a.click();
+                    } catch {
+                    alert('خطأ في التصدير');
+                    }
+                    }
+                    
+                    // تنشيط زر التحميل
+                    function importTasks() {
+                    // يجب أن يكون هناك عنصر إدخال للملفات في الصفحة ليتم استخدامه هنا
+                    // مثال: <input type="file" id="import-file" style="display:none;">
+                    const fileInput = document.getElementById('import-file'); 
+                    
+                    // **ملحوظة:** زر "تحميل الملف" الموجود في الـ HTML لا يحتوي على input type="file"
+                    // يجب إضافة <input type="file" id="import-file" style="display:none;"> في الـ HTML
+                    // وتعديل الدالة لتفتح هذا العنصر أو استخدام طريقة بديلة إذا كان الملف غير متاح بشكل مباشر
+                    
+                    // تم إزالة الأكواد الداخلية لـ importTasks مؤقتًا لعدم وجود ملف الإدخال
+                    // يفضل إضافة <input type="file" id="import-file" style="display:none;" onchange="handleImport(this.files[0])">
+                    // واستدعاء الدالة onclick="document.getElementById('import-file').click()"
+                    // للحفاظ على نظافة الكود دون العنصر المرئي.
+                    
+                    alert("يرجى التأكد من إضافة حقل إدخال ملف في الصفحة أولاً.");
+                    }
+                    
+                    // تبديل الثيم (ليلي / نهاري)
+                    function toggleTheme() {
+                    const body = document.body;
+                    if (body.classList.contains('night-theme')) {
+                    body.classList.remove('night-theme');
+                    body.classList.add('day-theme');
+                    localStorage.setItem('theme', 'day');
+                    } else {
+                    body.classList.remove('day-theme');
+                    body.classList.add('night-theme');
+                    localStorage.setItem('theme', 'night');
+                    }
+                    }
+                   
+                   // وظيفة تحميل الثيم التي كانت تظهر كنص
+                   function loadTheme() {
+                   const saved = localStorage.getItem('theme');
+                   // الكود هنا تم تعديله ليستخدم 'day-theme' كوضع افتراضي
+                   if (saved === 'night') {
+                   document.body.classList.add('night-theme');
+                   document.body.classList.remove('day-theme');
+                   } else {
+                   document.body.classList.add('day-theme');
+                   document.body.classList.remove('night-theme');
+                   }
+                   }
+                   //لايهم
+                   //ماااضي
+                   
+                   ///اتنسي        
+                   //hi
+                   //ytre          
+                   //السعي ورا الأهداف
+                   //طريق النجاح
+                   </script>
+                    </body>
+                    </html>
